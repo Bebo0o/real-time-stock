@@ -10,6 +10,8 @@ services:
       ZOOKEEPER_TICK_TIME: 2000
     ports:
       - "2181:2181"
+    networks:
+      - stock-net
 
   kafka:
     image: confluentinc/cp-kafka:7.5.0
@@ -22,9 +24,11 @@ services:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
       KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    networks:
+      - stock-net
 
   mysql:
     image: mysql:8.0
@@ -43,36 +47,48 @@ services:
       interval: 5s
       retries: 5
       start_period: 10s
+    networks:
+      - stock-net
 
   redis:
     image: redis:6.2
     container_name: redis
+    restart: always
     ports:
       - "6379:6379"
+    networks:
+      - stock-net
 
   producer:
     build:
       context: ./producer
       dockerfile: Dockerfile
     container_name: producer
+    restart: always
     depends_on:
       - kafka
+    networks:
+      - stock-net
 
   consumer:
     build:
       context: ./consumer
       dockerfile: Dockerfile
     container_name: consumer
+    restart: always
     depends_on:
       - kafka
       - mysql
       - redis
+    networks:
+      - stock-net
 
   api:
     build:
       context: ./api
       dockerfile: Dockerfile
     container_name: api
+    restart: always
     ports:
       - "8000:8000"
     depends_on:
@@ -82,6 +98,11 @@ services:
         condition: service_started
       consumer:
         condition: service_started
+    networks:
+      - stock-net
 
 volumes:
   mysql_data:
+
+networks:
+  stock-net:

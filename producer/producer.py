@@ -4,7 +4,7 @@ import random
 from kafka import KafkaProducer
 
 producer = KafkaProducer(
-    bootstrap_servers='kafka:9092',  # اسم خدمة Kafka في Docker Compose
+    bootstrap_servers='kafka:9092',
     value_serializer=lambda v: json.dumps(v).encode('utf-8')
 )
 
@@ -14,11 +14,12 @@ stocks = [
     {"symbol": "TSLA", "company_name": "Tesla Inc"}
 ]
 
-def generate_price(base_price):
-    change = random.uniform(-1, 1)
-    return round(base_price + change, 2)
-
+# Initialize random base prices
 prices = {stock["symbol"]: random.uniform(100, 500) for stock in stocks}
+
+def generate_price(base_price):
+    change = random.uniform(-1, 1)  # price change ±1
+    return round(max(0.01, base_price + change), 2)
 
 while True:
     for stock in stocks:
@@ -31,4 +32,5 @@ while True:
         }
         producer.send("stock_prices", value=message)
         print(f"Sent: {message}")
+    producer.flush()  # ensure messages are sent
     time.sleep(1)
