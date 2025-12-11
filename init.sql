@@ -1,7 +1,6 @@
--- Create tables
 CREATE TABLE IF NOT EXISTS stocks (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    symbol VARCHAR(10) UNIQUE NOT NULL,
+    symbol VARCHAR(10) NOT NULL,
     company_name VARCHAR(100) NOT NULL
 );
 
@@ -13,11 +12,12 @@ CREATE TABLE IF NOT EXISTS stock_prices (
     FOREIGN KEY (stock_id) REFERENCES stocks(id)
 );
 
+
 -- -- Insert sample stocks
 -- INSERT INTO stocks (symbol, company_name) VALUES
 -- ('AAPL', 'Apple Inc.'),
 -- ('GOOGL', 'Alphabet Inc.'),
--- ('MSFT', 'Microsoft Corporation'),
+-- ('MSFT', 'Microsoft Corporation'),DESCRIBE stocks;
 -- ('AMZN', 'Amazon.com, Inc.'),
 -- ('TSLA', 'Tesla, Inc.'),
 -- ('FB', 'Meta Platforms, Inc.'),
