@@ -18,7 +18,7 @@ stocks = [
 prices = {stock["symbol"]: random.uniform(100, 500) for stock in stocks}
 
 def generate_price(base_price):
-    change = random.uniform(-1, 1)  # price change ±1
+    change = random.uniform(-1, 1)  # price change +||-1
     return round(max(0.01, base_price + change), 2)
 
 while True:

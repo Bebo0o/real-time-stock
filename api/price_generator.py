@@ -8,9 +8,9 @@
 # while True:
 #     try:
 #         conn = mysql.connector.connect(
-#             host="mysql",        # اسم خدمة MySQL في Docker
+#             host="mysql",       
 #             user="root",
-#             password="12345",    # كلمة المرور
+#             password="12345",    
 #             database="stock_service"
 #         )
 #         cursor = conn.cursor(dictionary=True)

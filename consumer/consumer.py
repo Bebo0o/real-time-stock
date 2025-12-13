@@ -5,10 +5,10 @@ import json
 from datetime import datetime
 import time
 
-# ---------------- Redis ----------------
+# Redis confeg
 r = redis.Redis(host='redis', port=6379, db=0, decode_responses=True)
 
-# ---------------- MySQL ----------------
+# Connect to MySQL
 while True:
     try:
         db = mysql.connector.connect(
@@ -17,13 +17,13 @@ while True:
             password="12345",
             database="stock_service"
         )
-        print("تم الاتصال بقاعدة البيانات MySQL")
+        print("Connect to MySQL")
         break
     except mysql.connector.Error as e:
-        print("في انتظار MySQL...", e)
+        print("Wiat MySQL...", e)
         time.sleep(3)
 
-# ---------------- Kafka Consumer ----------------
+# Kafka
 time.sleep(10)
 while True:
     try:
@@ -32,13 +32,13 @@ while True:
             bootstrap_servers='kafka:9092',
             value_deserializer=lambda m: json.loads(m.decode('utf-8'))
         )
-        print("الـ Consumer يعمل...")
+        print("Consumer...")
         break
     except Exception as e:
-        print("في انتظار Kafka...", e)
+        print("Wiat Kafka...", e)
         time.sleep(5)
 
-# ---------------- استهلاك الرسائل ----------------
+
 for message in consumer:
     try:
         data = message.value
@@ -46,13 +46,12 @@ for message in consumer:
         price = data['price']
         timestamp = datetime.fromtimestamp(data['timestamp'])
 
-        # -------- Redis: حفظ أحدث سعر --------
-        # استخدم set بدل hset لتجنب WRONGTYPE
+        # Save price in Redis
         r.set(symbol, json.dumps({"price": price, "timestamp": timestamp.isoformat()}))
         r.set(f"latest_price:{symbol}", price)
         r.set(f"latest_price_timestamp:{symbol}", timestamp.isoformat())
 
-        # -------- MySQL: إدخال رمز السهم عند غيابه --------
+       
         cursor = db.cursor(buffered=True)
         cursor.execute(
             "INSERT INTO stocks (symbol, company_name) VALUES (%s, %s) "
@@ -61,11 +60,11 @@ for message in consumer:
         )
         db.commit()
 
-        # -------- MySQL: الحصول على stock_id --------
+        # Select stock_id Ffrom MYSQUL
         cursor.execute("SELECT id FROM stocks WHERE symbol=%s", (symbol,))
         stock_id = cursor.fetchone()[0]
 
-        # -------- MySQL: إدخال سجل السعر --------
+        # input data in MySQL
         cursor.execute(
             "INSERT INTO stock_prices (stock_id, price, timestamp) VALUES (%s, %s, %s)",
             (stock_id, price, timestamp)
@@ -73,7 +72,7 @@ for message in consumer:
         db.commit()
         cursor.close()
 
-        print(f"تم حفظ {symbol}: {price} بتاريخ {timestamp}")
+        print(f"SAVE {symbol}: {price} DATA {timestamp}")
 
     except Exception as e:
         print("Error processing message:", e)
